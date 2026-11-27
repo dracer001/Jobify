@@ -8,6 +8,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seeders return in later steps (categories, skills, demo data).
+        $this->call([
+            CategorySeeder::class,
+            SkillSeeder::class,
+        ]);
+
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

@@ -69,3 +69,6 @@ See [`docs/spec.md`](docs/spec.md) for the product spec and the planned sections
 ## Contributing
 
 Issues and ideas are welcome. Check the open issues and the spec first, then open an issue before sending a larger change.
+
+
+The API contract lives in [`docs/API.md`](docs/api.md).

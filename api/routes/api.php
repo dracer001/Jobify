@@ -4,12 +4,12 @@ use App\Models\Tag;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WorkController;
 use App\Http\Controllers\InterestController;
 use App\Http\Controllers\WorkRequestController;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Api\AuthController;
 
 
 
@@ -29,6 +29,10 @@ Route::get('/health', function () {
         'time' => now()->toIso8601String(),
     ]);
 });
+
+
+Route::post('/register', [AuthController::class, 'register']);
+
 
 // Routes requiring user authentication
 Route::middleware('auth:sanctum')->group(function () {

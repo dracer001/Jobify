@@ -39,8 +39,14 @@ php artisan key:generate
 php artisan serve        # http://127.0.0.1:8000
 ```
 
-Database setup arrives with the data-model work (Section 1). Until then `/api/health` reports `database: down`.
+Create two empty MariaDB databases, `jobify` for the app and `jobify_test` for the tests, and set the `DB_*` values in `api/.env`. Then:
 
+```bash
+php artisan migrate --seed
+php artisan test
+```
+
+Seeding on a local machine also adds demo data. You can sign in later as `demo@jobify.test` with the password `password`.
 ### Web
 
 ```bash

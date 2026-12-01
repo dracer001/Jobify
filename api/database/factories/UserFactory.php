@@ -2,25 +2,16 @@
 
 namespace Database\Factories;
 
+use App\Enums\AccountType;
+use App\Models\ProviderProfile;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
- */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
@@ -28,17 +19,25 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'account_type' => AccountType::Individual,
+            'bio' => fake()->sentence(12),
+            'country' => 'Nigeria',
+            'city' => fake()->randomElement(['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Enugu', 'Kano', 'Niger', 'Kaduna', 'Benin City', 'Jos']),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function organization(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+        return $this->state(fn () => [
+            'name' => fake()->company(),
+            'account_type' => AccountType::Organization,
         ]);
+    }
+
+    public function provider(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            ProviderProfile::factory()->for($user)->create();
+        });
     }
 }

@@ -2,115 +2,59 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Models\Work;
-use App\Enums\Gender;
-use App\Enums\UserType;
-use App\Models\Interest;
+use App\Enums\AccountType;
 use App\Enums\UserStatus;
-use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-
-    // Add the 'deleted_at' field to the list of dates that will be cast as Carbon instances
-    protected $dates = ['deleted_at'];
-    
     protected $fillable = [
-        'first_name',
-        'last_name',
-        'company_name',
-        'email',
-        'title',
-        'phone_number',
-        'company_website',
-        'address',
-        'country',
-        'city',
-        'state',
-        'about',
-        'gender',
-        'password',
-        'profile_photo',
-        'credential',
-        'user_type',
-        'user_status'
+        'name', 'email', 'password', 'account_type',
+        'bio', 'country', 'city', 'website', 'avatar_path',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password'];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'user_type' => UserType::class,
-            'user_status' => UserStatus::class,
-            'gender' => Gender::class,
+            'account_type' => AccountType::class,
+            'status' => UserStatus::class,
         ];
     }
 
-    // Define the relationship with interests
-    public function interests()
+    public function providerProfile(): HasOne
     {
-        return $this->belongsToMany(Interest::class, 'user_interests', 'user_id', 'interest_id');
-    }
-    
-    public function works()
-    {
-        return $this->hasMany(Work::class, 'employer_id');
+        return $this->hasOne(ProviderProfile::class);
     }
 
-    public function scopeTopUsers(Builder $query, $limit = 10)
+    public function postedJobs(): HasMany
     {
-        return $query->withCount('works as work_count') // Count works related to the user
-                    ->where('user_type', 'individual') // Filter users by type
-                    ->orderByDesc('work_count') // Order by the number of works
-                    ->limit($limit); // Limit the results
+        return $this->hasMany(Job::class, 'client_id');
     }
 
-        public function createdWorks()
-        {
-            return $this->hasMany(Work::class, 'employer_id');
-        }
-        
-        public function workingOnWorks()
-        {
-            return $this->hasMany(Work::class, 'employee_id');
-        }
-        
-        public function workRequests()
-        {
-            return $this->hasMany(WorkRequest::class, 'user_id');
-        }
+    public function wonJobs(): HasMany
+    {
+        return $this->hasMany(Job::class, 'provider_id');
+    }
 
-        
-    
+    public function proposals(): HasMany
+    {
+        return $this->hasMany(Proposal::class, 'provider_id');
+    }
+
+    public function savedJobs(): BelongsToMany
+    {
+        return $this->belongsToMany(Job::class, 'saved_jobs')->withPivot('created_at');
+    }
 }

@@ -2,30 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Database\Seeders\TagsSeeder;
-use Database\Seeders\UserSeeder;
-use Database\Seeders\CategorySeeder;
-use Database\Seeders\InterestSeeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         $this->call([
-            UserSeeder::class,
-            InterestSeeder::class,
             CategorySeeder::class,
-            TagsSeeder::class,
-            WorksSeeder::class,
-            WorkRequestSeeder::class,
+            SkillSeeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

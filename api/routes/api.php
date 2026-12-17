@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\SkillController;
+use App\Http\Controllers\Api\JobController;
 
 
 Route::get('/health', function () {
@@ -33,6 +34,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/skills', [SkillController::class, 'index']);
+
+
+    Route::post('/jobs', [JobController::class, 'store']);
 });
 
 
